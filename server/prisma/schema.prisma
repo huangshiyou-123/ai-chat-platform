@@ -14,11 +14,12 @@ model User {
   nickname  String   @default("用户")
   createdAt DateTime @default(now()) @map("created_at")
 
-  conversations Conversation[]
-  userPlans     UserPlan[]
-  transactions  Transaction[]
-  usageLogs     UsageLog[]
-  rechargeOrders RechargeOrder[]
+  conversations  Conversation[]
+  userPlans      UserPlan[]
+  transactions   Transaction[]
+  usageLogs      UsageLog[]
+  rechargeOrders RechargeOrder[] @relation("RechargeOrderUser")
+  createdRecharges RechargeOrder[] @relation("RechargeOrderCreatedBy")
 
   @@map("users")
 }
@@ -44,6 +45,7 @@ model Conversation {
 
   user     User      @relation(fields: [userId], references: [id])
   messages Message[]
+  usageLogs UsageLog[]
 
   @@index([userId])
   @@map("conversations")
@@ -131,8 +133,8 @@ model RechargeOrder {
   createdBy Int      @map("created_by")  // admin user id
   createdAt DateTime @default(now()) @map("created_at")
 
-  user          User @relation(fields: [userId], references: [id])
-  createdByUser User @relation(fields: [createdBy], references: [id])
+  user          User @relation("RechargeOrderUser", fields: [userId], references: [id])
+  createdByUser User @relation("RechargeOrderCreatedBy", fields: [createdBy], references: [id])
 
   @@index([userId])
   @@map("recharge_orders")
