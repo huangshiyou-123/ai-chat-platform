@@ -25,8 +25,8 @@ try {
   // Routes (will register in later tasks)
   await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
   await app.register(import('./routes/chat.js'), { prefix: '/api/chat' });
-  // await app.register(import('./routes/plans.js'), { prefix: '/api/plans' });
-  // await app.register(import('./routes/admin.js'), { prefix: '/api/admin' });
+  await app.register(import('./routes/plans.js'), { prefix: '/api/plans' });
+  await app.register(import('./routes/admin.js'), { prefix: '/api/admin' });
 
   await app.listen({ port: config.port, host: '0.0.0.0' });
   console.log(`Server running at http://localhost:${config.port}`);
