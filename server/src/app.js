@@ -23,7 +23,7 @@ try {
   await app.register(authPlugin);
 
   // Routes (will register in later tasks)
-  // await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
+  await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
   // await app.register(import('./routes/chat.js'), { prefix: '/api/chat' });
   // await app.register(import('./routes/plans.js'), { prefix: '/api/plans' });
   // await app.register(import('./routes/admin.js'), { prefix: '/api/admin' });
