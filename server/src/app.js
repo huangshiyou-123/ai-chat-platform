@@ -4,6 +4,7 @@ import formbody from '@fastify/formbody';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import { config } from './config.js';
+import authPlugin from './middlewares/auth.js';
 
 const app = Fastify({ logger: true });
 
@@ -17,6 +18,9 @@ try {
 
   // Health check
   app.get('/api/health', async () => ({ ok: true, time: new Date().toISOString() }));
+
+  // Auth middleware (must be registered before routes)
+  await app.register(authPlugin);
 
   // Routes (will register in later tasks)
   // await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
