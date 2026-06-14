@@ -45,6 +45,7 @@ model Conversation {
   user     User      @relation(fields: [userId], references: [id])
   messages Message[]
 
+  @@index([userId])
   @@map("conversations")
 }
 
@@ -57,7 +58,7 @@ model Message {
   model          String   @default("deepseek-chat")
   createdAt      DateTime @default(now()) @map("created_at")
 
-  conversation Conversation @relation(fields: [conversationId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@map("messages")
 }
@@ -100,6 +101,7 @@ model Transaction {
 
   user User @relation(fields: [userId], references: [id])
 
+  @@index([userId, createdAt])
   @@map("transactions")
 }
 
@@ -113,8 +115,10 @@ model UsageLog {
   conversationId Int      @map("conversation_id")
   createdAt      DateTime @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id])
 
+  @@index([userId, createdAt])
   @@map("usage_logs")
 }
 
@@ -127,8 +131,10 @@ model RechargeOrder {
   createdBy Int      @map("created_by")  // admin user id
   createdAt DateTime @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user          User @relation(fields: [userId], references: [id])
+  createdByUser User @relation(fields: [createdBy], references: [id])
 
+  @@index([userId])
   @@map("recharge_orders")
 }
 
