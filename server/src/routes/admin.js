@@ -3,8 +3,9 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 export default async function adminRoutes(app) {
-  // All routes require admin
-  app.addHook('onRequest', [app.authenticate, app.requireAdmin]);
+  // All routes require auth + admin
+  app.addHook('onRequest', app.authenticate);
+  app.addHook('onRequest', app.requireAdmin);
 
   // GET /api/admin/users — user list with search & pagination
   app.get('/users', async (request) => {

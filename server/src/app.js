@@ -4,7 +4,6 @@ import formbody from '@fastify/formbody';
 import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import { config } from './config.js';
-import authPlugin from './middlewares/auth.js';
 
 const app = Fastify({ logger: true });
 
@@ -19,8 +18,20 @@ try {
   // Health check
   app.get('/api/health', async () => ({ ok: true, time: new Date().toISOString() }));
 
-  // Auth middleware (must be registered before routes)
-  await app.register(authPlugin);
+  // Auth middleware decorators (must be on root app for routes to access)
+  app.decorate('authenticate', async function (request, reply) {
+    try {
+      await request.jwtVerify();
+    } catch (err) {
+      reply.status(401).send({ error: '请先登录' });
+    }
+  });
+
+  app.decorate('requireAdmin', async function (request, reply) {
+    if (request.user?.role !== 'admin') {
+      reply.status(403).send({ error: '权限不足' });
+    }
+  });
 
   // Routes (will register in later tasks)
   await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
