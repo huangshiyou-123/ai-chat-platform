@@ -7,26 +7,35 @@ import { config } from './config.js';
 
 const app = Fastify({ logger: true });
 
-// Plugins
-await app.register(cors, { origin: true, credentials: true });
-await app.register(formbody);
-await app.register(jwt, { secret: config.jwtSecret });
-await app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
-
-// Health check
-app.get('/api/health', async () => ({ ok: true, time: new Date().toISOString() }));
-
-// Routes (will register in later tasks)
-// await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
-// await app.register(import('./routes/chat.js'), { prefix: '/api/chat' });
-// await app.register(import('./routes/plans.js'), { prefix: '/api/plans' });
-// await app.register(import('./routes/admin.js'), { prefix: '/api/admin' });
-
 // Start
 try {
+  // Plugins
+  await app.register(cors, { origin: true, credentials: true });
+  await app.register(formbody);
+  await app.register(jwt, { secret: config.jwtSecret });
+  await app.register(rateLimit, { max: 100, timeWindow: '1 minute' });
+
+  // Health check
+  app.get('/api/health', async () => ({ ok: true, time: new Date().toISOString() }));
+
+  // Routes (will register in later tasks)
+  // await app.register(import('./routes/auth.js'), { prefix: '/api/auth' });
+  // await app.register(import('./routes/chat.js'), { prefix: '/api/chat' });
+  // await app.register(import('./routes/plans.js'), { prefix: '/api/plans' });
+  // await app.register(import('./routes/admin.js'), { prefix: '/api/admin' });
+
   await app.listen({ port: config.port, host: '0.0.0.0' });
   console.log(`Server running at http://localhost:${config.port}`);
 } catch (err) {
   app.log.error(err);
   process.exit(1);
 }
+
+// Graceful shutdown
+['SIGTERM', 'SIGINT'].forEach(signal => {
+  process.on(signal, async () => {
+    app.log.info(`Received ${signal}, shutting down gracefully`);
+    await app.close();
+    process.exit(0);
+  });
+});

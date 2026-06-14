@@ -10,5 +10,5 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET || 'dev-secret',
   aesKey: process.env.AES_KEY || 'dev-aes-key-32-chars-long!!',
-  adminPhones: (process.env.ADMIN_PHONES || '').split(',').map(s => s.trim()),
+  adminPhones: (process.env.ADMIN_PHONES || '').split(',').map(s => s.trim()).filter(Boolean),
 };
