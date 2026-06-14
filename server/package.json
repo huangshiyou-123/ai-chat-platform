@@ -1,0 +1,25 @@
+{
+  "name": "ai-chat-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/app.js",
+    "start": "node src/app.js",
+    "db:migrate": "npx prisma migrate dev --name init",
+    "db:push": "npx prisma db push",
+    "db:studio": "npx prisma studio"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "@fastify/formbody": "^7.4.0",
+    "@fastify/jwt": "^8.0.1",
+    "@fastify/rate-limit": "^9.1.0",
+    "@fastify/static": "^7.0.4",
+    "@prisma/client": "^5.15.0",
+    "dotenv": "^16.4.5",
+    "fastify": "^4.28.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.15.0"
+  }
+}

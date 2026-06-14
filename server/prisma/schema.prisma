@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  phone     String   @unique
+  role      String   @default("user") // "user" | "admin"
+  nickname  String   @default("用户")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  conversations Conversation[]
+  userPlans     UserPlan[]
+  transactions  Transaction[]
+  usageLogs     UsageLog[]
+  rechargeOrders RechargeOrder[]
+
+  @@map("users")
+}
+
+model SmsCode {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  code      String
+  used      Boolean  @default(false)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([phone, code])
+  @@map("sms_codes")
+}
+
+model Conversation {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  title     String   @default("新对话")
+  model     String   @default("deepseek-chat")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user     User      @relation(fields: [userId], references: [id])
+  messages Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int      @map("conversation_id")
+  role           String   // "user" | "assistant"
+  content        String
+  tokensUsed     Int      @default(0) @map("tokens_used")
+  model          String   @default("deepseek-chat")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  @@map("messages")
+}
+
+model Plan {
+  id             Int    @id @default(autoincrement())
+  name           String
+  price          Int    // price in fen (分)
+  tokensIncluded Int    @map("tokens_included")
+  durationDays   Int    @map("duration_days")
+  isActive       Boolean @default(true) @map("is_active")
+
+  userPlans UserPlan[]
+
+  @@map("plans")
+}
+
+model UserPlan {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @map("user_id")
+  planId          Int      @map("plan_id")
+  tokensRemaining Int      @default(0) @map("tokens_remaining")
+  purchasedAt     DateTime @default(now()) @map("purchased_at")
+  expiresAt       DateTime @map("expires_at")
+
+  user User @relation(fields: [userId], references: [id])
+  plan Plan @relation(fields: [planId], references: [id])
+
+  @@map("user_plans")
+}
+
+model Transaction {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  type          String   // "recharge" | "consume" | "expire"
+  amount        Int      // positive for recharge, negative for consume
+  balanceAfter  Int      @map("balance_after")
+  note          String   @default("")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("transactions")
+}
+
+model UsageLog {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  model          String
+  tokensIn       Int      @map("tokens_in")
+  tokensOut      Int      @map("tokens_out")
+  cost           Int      // tokens consumed (for billing)
+  conversationId Int      @map("conversation_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("usage_logs")
+}
+
+model RechargeOrder {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  amount    Int      // amount in fen
+  tokens    Int
+  status    String   @default("pending") // "pending" | "completed"
+  createdBy Int      @map("created_by")  // admin user id
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("recharge_orders")
+}
+
+model ModelConfig {
+  id              Int    @id @default(autoincrement())
+  name            String @unique   // e.g. "deepseek-chat"
+  displayName     String @map("display_name")  // e.g. "DeepSeek 对话"
+  provider        String           // "deepseek" | "tongyi" | "zhipu"
+  apiEndpoint     String @map("api_endpoint")
+  apiKey          String @map("api_key")  // AES encrypted
+  pricePer1kInput Int    @default(0) @map("price_per_1k_input")   // price in fen per 1k input tokens
+  pricePer1kOutput Int   @default(0) @map("price_per_1k_output")  // price in fen per 1k output tokens
+  isActive        Boolean @default(true) @map("is_active")
+
+  @@map("model_configs")
+}
